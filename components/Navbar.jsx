@@ -61,8 +61,9 @@ export default function Navbar() {
           onKeyDown={event => {
             if (event.key === 'Escape' && open) { close(); trigger.current.focus(); }
           }}>
-          <button ref={trigger} data-section-active={moreSections.some(([id]) => id === active)} className="section-trigger" aria-expanded={open} aria-controls="section-links" onClick={() => setOpen(!open)}>
-            <span className="desktop-label">More</span><span className="mobile-label">Menu</span><ChevronDown size={14}/>
+          <button ref={trigger} data-section-active={moreSections.some(([id]) => id === active)} className="section-trigger" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={open} aria-controls="section-links" onClick={() => setOpen(!open)}>
+            <span className="desktop-label">More</span><ChevronDown className="desktop-chevron" size={14}/>
+            <span className="hamburger" aria-hidden="true"><i/><i/><i/></span>
           </button>
           <div id="section-links" className="nav-panel" hidden={!open}>
             {primarySections.map(([id, label]) => (
@@ -72,6 +73,12 @@ export default function Navbar() {
               <a aria-current={current(id)} key={id}
                 href={'#' + id} onClick={close}>{label}</a>
             ))}
+            <div className="mobile-menu-actions">
+              <ThemeSwitch/>
+              <a className="contact-button" aria-current={current('contact')} href="#contact" onClick={close}>
+                Contact Me <span aria-hidden="true"><ArrowDownRight size={16}/></span>
+              </a>
+            </div>
           </div>
         </div>
       </nav>

@@ -3,16 +3,14 @@ import { useEffect, useState } from 'react';
 import { Sun, Moon, Copy, Check } from 'lucide-react';
 
 export function ThemeSwitch() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   useEffect(() => {
-    const saved = localStorage.getItem('theme') === 'dark';
-    document.documentElement.classList.toggle('dark', saved);
-    setDark(saved);
+    setDark(document.documentElement.classList.contains('dark'));
   }, []);
   function toggle() {
     document.documentElement.classList.toggle('dark', !dark);
-    localStorage.setItem('theme', dark ? 'light' : 'dark');
     setDark(!dark);
+    try { localStorage.setItem('theme', dark ? 'light' : 'dark'); } catch { /* Storage can be disabled. */ }
   }
   return <button aria-label="Dark theme" aria-pressed={dark} onClick={toggle}>{dark ? <Sun size={17}/> : <Moon size={17}/>}</button>;
 }
