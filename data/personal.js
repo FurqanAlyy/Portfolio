@@ -16,8 +16,8 @@ export const personal = {
   { icon: 'Github', label: 'Open Source', value: 'Projects & Contributions' },
 ],
   certifications: [
-    'Build a Website on Google Cloud Skill Badge',
-    'Prompt Design in Vertex AI Skill Badge',
+    'Google Data Analytics Professional Certificate',
+    'Build a Website on Google Cloud Skill Badge'
   ],
   communities: [
     {

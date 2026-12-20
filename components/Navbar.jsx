@@ -1,106 +1,86 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { Menu, X, Sun, Moon } from 'lucide-react';
-import { useTheme } from './ui/ThemeProvider';
 
-const navLinks = [
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Education', href: '#education' },
-  { label: 'Contact', href: '#contact' },
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDownRight, ChevronDown } from 'lucide-react';
+import { ThemeSwitch } from './Preferences';
+
+const primarySections = [
+  ['about', 'About'], ['experience', 'Experience'], ['projects', 'Projects'],
+  ['skills', 'Skills'],
 ];
 
-function scrollTo(href) {
-  const el = document.querySelector(href);
-  if (el) el.scrollIntoView({ behavior: 'smooth' });
-}
+const moreSections = [
+  ['education', 'Education & Certificates'], ['communities', 'Communities'],
+];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const { theme, toggle } = useTheme();
-
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('');
+  const header = useRef(null);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const sections = Array.from(document.querySelectorAll('main > section[id], main > footer[id]'));
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const marker = header.current.offsetHeight + 32;
+      const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = scrollRange > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollRange)) : 0;
+      const atEnd = scrollRange > 0 && window.scrollY >= scrollRange - 2;
+      const current = atEnd ? sections.at(-1) : sections.findLast(section => section.getBoundingClientRect().top <= marker);
+      header.current.style.setProperty('--reading-progress', String(progress));
+      setActive(current?.id ?? '');
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.querySelector('main'));
+    window.addEventListener('resize', schedule);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+    };
   }, []);
-
-  const handleLink = (e, href) => {
-    e.preventDefault();
-    setMenuOpen(false);
-    scrollTo(href);
-  };
+  const current = id => active === id ? 'location' : undefined;
+  const trigger = useRef(null);
+  const close = () => setOpen(false);
 
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-white/90 dark:bg-slate-950/90 backdrop-blur-md shadow-sm border-b border-slate-200/60 dark:border-slate-800/60'
-          : 'bg-transparent'
-      }`}
-    >
-      <nav className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <a
-          href="#hero"
-          onClick={e => handleLink(e, '#hero')}
-          className="text-lg font-bold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-        >
-          Furqan<span className="text-indigo-500">.</span>
-        </a>
-
-        <ul className="hidden md:flex items-center gap-7" role="list">
-          {navLinks.map(link => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                onClick={e => handleLink(e, link.href)}
-                className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <div className="flex items-center gap-2">
-          <button
-            onClick={toggle}
-            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-          >
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+    <header ref={header} className="site-header">
+      <a className="wordmark" href="#top">furqan ali<span>.</span></a>
+      <nav aria-label="Main navigation">
+        {primarySections.map(([id, label]) => (
+          <a aria-current={current(id)} key={id} className="primary-nav-link" href={'#' + id}>{label}</a>
+        ))}
+        <div className="nav-disclosure"
+          onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close(); }}
+          onKeyDown={event => {
+            if (event.key === 'Escape' && open) { close(); trigger.current.focus(); }
+          }}>
+          <button ref={trigger} data-section-active={moreSections.some(([id]) => id === active)} className="section-trigger" aria-expanded={open} aria-controls="section-links" onClick={() => setOpen(!open)}>
+            <span className="desktop-label">More</span><span className="mobile-label">Menu</span><ChevronDown size={14}/>
           </button>
-          <button
-            className="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            onClick={() => setMenuOpen(o => !o)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+          <div id="section-links" className="nav-panel" hidden={!open}>
+            {primarySections.map(([id, label]) => (
+              <a aria-current={current(id)} key={id} className="mobile-link" href={'#' + id} onClick={close}>{label}</a>
+            ))}
+            {moreSections.map(([id, label]) => (
+              <a aria-current={current(id)} key={id}
+                href={'#' + id} onClick={close}>{label}</a>
+            ))}
+          </div>
         </div>
       </nav>
-
-      {menuOpen && (
-        <div className="md:hidden bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 px-4 pb-4">
-          <ul className="flex flex-col gap-1 pt-2" role="list">
-            {navLinks.map(link => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={e => handleLink(e, link.href)}
-                  className="block py-2.5 px-3 rounded-lg text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="header-actions">
+        <ThemeSwitch/>
+        <a className="contact-button" aria-current={current('contact')} href="#contact">
+          Contact Me <span aria-hidden="true"><ArrowDownRight size={16}/></span>
+        </a>
+      </div>
     </header>
   );
 }

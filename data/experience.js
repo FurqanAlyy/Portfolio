@@ -4,14 +4,24 @@ export const experience = [
   {
     title: 'AI/ML Trainee',
     institution: 'NETSOL Technologies Pakistan',
-    period: 'September 2026 – Present',
+    period: 'September 2026 – November 2026',
     description:
-      'Currently Undergoing a 3-month hands-on AI/ML training program focused on Python, data preprocessing, machine learning, deep learning, cloud AI, and MLOps through practical projects and real-world applications.',
+      'Completed a 3-month hands-on AI/ML training program focused on Python, data preprocessing, machine learning, deep learning, cloud AI, and MLOps through practical projects and real-world applications.',
     highlights: [
-      'Building ML models using Python, NumPy, Pandas, and scikit-learn',
-      'Working with supervised and unsupervised learning techniques',
-      'Learning deep learning, feature engineering, and model evaluation',
-      'Exploring Google Cloud, and MLOps workflows',
+      'Built ML models using Python, NumPy, Pandas, and scikit-learn',
+      'Worked with supervised and unsupervised learning techniques',
+      'Studied deep learning, feature engineering, and model evaluation',
+      'Explored Google Cloud and MLOps workflows',
+    ],
+  },
+  {
+    title: 'AI/ML Intern',
+    institution: 'NETSOL Technologies Pakistan',
+    period: 'October 2026 · 2 weeks',
+    highlights: [
+      'Designed and developed a Retrieval-Augmented Generation (RAG) chatbot within a 2-week internship.',
+      'Implemented document ingestion, text chunking, embedding generation, and semantic retrieval.',
+      'Integrated an LLM to generate context-aware responses grounded in retrieved information.'
     ],
   },
   {

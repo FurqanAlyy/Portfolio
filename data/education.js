@@ -11,6 +11,10 @@ export const education = [
       'Database Systems',
       'Operating Systems',
       'Computer Networks',
+      'Software Engineering',
+      'Design and Analysis of Algorithms',
+      'AI/ML',
+      'Compiler Construction'
     ],
   },
 ];
